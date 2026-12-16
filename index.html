@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Rail of a Time — Every connection counts.</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='8' cy='16' r='5' fill='%23e8492f'/><circle cx='24' cy='16' r='5' fill='%232563d9'/><rect x='8' y='14' width='16' height='4' fill='%231e293b'/></svg>">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body data-theme="light">
+  <div id="app">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="view-menu" class="view active">
+      <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+      <div class="menu-overlay">
+        <div class="menu-card">
+          <div class="brand-block">
+            <div class="brand-mark" aria-hidden="true">
+              <span class="dot red"></span><span class="bar"></span><span class="dot blue"></span><span class="bar"></span><span class="dot jade"></span>
+            </div>
+            <h1>Rail of a Time</h1>
+            <p class="subtitle">Every connection counts.</p>
+          </div>
+
+          <p class="menu-ai-banner">
+            Compete head-to-head against a <strong>Simulated Annealing AI</strong> railway manager operating on the exact same city seed, obstacles, and passenger events.
+          </p>
+
+          <div class="menu-form">
+            <label class="field">
+              <span>World Seed <small class="muted">(leave blank for random)</small></span>
+              <div class="seed-row">
+                <input type="text" id="menu-seed" placeholder="e.g. KL-2026 or 482910" maxlength="64" autocomplete="off">
+                <button type="button" class="btn icon-btn" id="menu-rand-seed" title="Generate random seed">↻</button>
+                <button type="button" class="btn icon-btn" id="menu-copy-seed" title="Copy seed">⧉</button>
+              </div>
+            </label>
+
+            <div class="field">
+              <span>Difficulty</span>
+              <div class="diff-group" role="radiogroup" aria-label="Difficulty">
+                <button type="button" class="diff-btn" data-diff="easy">Easy</button>
+                <button type="button" class="diff-btn active" data-diff="normal">Normal</button>
+                <button type="button" class="diff-btn" data-diff="hard">Hard</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="btn primary large">Play Match</button>
+            <div class="menu-subgrid">
+              <button id="btn-lab" class="btn secondary">Optimization Lab</button>
+              <button id="btn-howto" class="btn secondary">How to Play</button>
+              <button id="btn-settings" class="btn ghost">Settings</button>
+              <button id="btn-about" class="btn ghost">About &amp; SDG 11</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY ==================== -->
+    <section id="view-game" class="view">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD -->
+      <div class="hud-top">
+        <div class="hud-pill hud-left">
+          <div class="hud-title-row">
+            <strong>Rail of a Time</strong>
+            <span class="badge" id="hud-diff">NORMAL</span>
+          </div>
+          <div class="hud-meta-row">
+            <span class="mono" id="hud-seed">Seed: —</span>
+            <button class="mini-btn" id="hud-copy-seed" title="Copy seed">Copy</button>
+            <span class="mono" id="hud-time">0:00</span>
+          </div>
+        </div>
+
+        <div class="hud-pill hud-center">
+          <div class="hud-stat">
+            <span class="stat-k">Score</span>
+            <strong class="stat-v mono" id="hud-score">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-k">Served</span>
+            <strong class="stat-v mono" id="hud-served">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-k">On-time</span>
+            <strong class="stat-v mono" id="hud-ontime">100%</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-k">Infra</span>
+            <strong class="stat-v mono" id="hud-infra">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-pill hud-right">
+          <div class="vs-box">
+            <div class="vs-row">
+              <span class="vs-tag human">You</span>
+              <span class="mono" id="vs-h-score">0</span>
+              <span class="muted small mono" id="vs-h-meta">0 srv · 0 late</span>
+              <span class="status-dot active" id="vs-h-status" title="Active"></span>
+            </div>
+            <div class="vs-row">
+              <span class="vs-tag ai">AI (SA)</span>
+              <span class="mono" id="vs-a-score">0</span>
+              <span class="muted small mono" id="vs-a-meta">0 srv · 0 late</span>
+              <span class="status-dot active" id="vs-a-status" title="Active"></span>
+            </div>
+          </div>
+          <div class="hud-controls">
+            <button class="btn small secondary" id="btn-inspect-ai" title="Inspect computer network">Inspect AI</button>
+            <button class="btn small secondary" id="btn-pause" title="Pause / Resume">Pause</button>
+            <button class="btn small ghost" id="btn-zoom-in" title="Zoom in">+</button>
+            <button class="btn small ghost" id="btn-zoom-out" title="Zoom out">−</button>
+            <button class="btn small ghost" id="btn-fit" title="Auto-fit camera">Fit</button>
+            <button class="btn small ghost" id="btn-game-help" title="How to Play">?</button>
+            <button class="btn small ghost" id="btn-mute" title="Mute / Unmute audio">🔊</button>
+            <button class="btn small ghost" id="btn-game-settings" title="Settings">⚙</button>
+            <button class="btn small ghost" id="btn-quit" title="End / Exit">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Read-only AI Inspection Banner -->
+      <div id="ai-inspect-banner" class="inspect-banner hidden">
+        <span>Inspecting <strong>Computer (Simulated Annealing)</strong> railway network — Read-only · <em id="ai-status-text">Ready</em></span>
+        <button class="btn small primary" id="btn-return-human">Return to My Network</button>
+      </div>
+
+      <!-- Armed Tool / Tip Banner -->
+      <div id="game-hint-banner" class="hint-banner hidden"></div>
+
+      <!-- Contextual Station / Train Inspector Pill -->
+      <div id="inspector-pill" class="inspector-pill hidden"></div>
+
+      <!-- Bottom Resource Hotbar -->
+      <div id="game-hotbar" class="hotbar-wrap">
+        <div class="hotbar">
+          <div class="hotbar-section" id="hotbar-lines" aria-label="Railway lines"></div>
+          <div class="hotbar-divider"></div>
+          <div class="hotbar-section" id="hotbar-fleet" aria-label="Trains and upgrades"></div>
+          <div class="hotbar-divider"></div>
+          <div class="hotbar-milestone" title="Progress towards next reward milestone">
+            <span class="small muted">Next Reward</span>
+            <div class="milestone-bar"><div class="milestone-fill" id="milestone-fill"></div></div>
+            <span class="mono small" id="milestone-text">0 / 25</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drag Ghost -->
+      <div id="drag-ghost" class="drag-ghost hidden"></div>
+
+      <!-- Toast -->
+      <div id="toast" class="toast hidden"></div>
+    </section>
+
+    <!-- ==================== OPTIMIZATION LAB ==================== -->
+    <section id="view-lab" class="view"></section>
+
+    <!-- ==================== RESULTS ==================== -->
+    <section id="view-results" class="view"></section>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="modal-layer" class="modal-layer hidden"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

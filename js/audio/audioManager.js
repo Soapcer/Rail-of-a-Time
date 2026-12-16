@@ -43,25 +43,29 @@ export class AudioManager {
   }
 
   loadPrefs() {
+    const DEFAULT_MUSIC = 0.15;
+    const DEFAULT_SFX = 0.45;
     try {
       const muted = localStorage.getItem('roat_muted') === '1';
-      const musicVol = Number(localStorage.getItem('roat_music_vol'));
-      const sfxVol = Number(localStorage.getItem('roat_sfx_vol'));
+      const rawMusic = localStorage.getItem('roat_music_vol_v2');
+      const rawSfx = localStorage.getItem('roat_sfx_vol_v2');
+      const musicVol = rawMusic !== null && rawMusic !== '' ? Number(rawMusic) : NaN;
+      const sfxVol = rawSfx !== null && rawSfx !== '' ? Number(rawSfx) : NaN;
       return {
         muted,
-        musicVol: Number.isFinite(musicVol) ? Math.max(0, Math.min(1, musicVol)) : 0.45,
-        sfxVol: Number.isFinite(sfxVol) ? Math.max(0, Math.min(1, sfxVol)) : 0.55,
+        musicVol: Number.isFinite(musicVol) ? Math.max(0, Math.min(1, musicVol)) : DEFAULT_MUSIC,
+        sfxVol: Number.isFinite(sfxVol) ? Math.max(0, Math.min(1, sfxVol)) : DEFAULT_SFX,
       };
     } catch {
-      return { muted: false, musicVol: 0.45, sfxVol: 0.55 };
+      return { muted: false, musicVol: DEFAULT_MUSIC, sfxVol: DEFAULT_SFX };
     }
   }
 
   savePrefs() {
     try {
       localStorage.setItem('roat_muted', this.prefs.muted ? '1' : '0');
-      localStorage.setItem('roat_music_vol', String(this.prefs.musicVol));
-      localStorage.setItem('roat_sfx_vol', String(this.prefs.sfxVol));
+      localStorage.setItem('roat_music_vol_v2', String(this.prefs.musicVol));
+      localStorage.setItem('roat_sfx_vol_v2', String(this.prefs.sfxVol));
     } catch {
       // ignore storage errors
     }

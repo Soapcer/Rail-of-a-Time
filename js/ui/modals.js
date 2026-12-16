@@ -45,9 +45,9 @@ export function showHowToPlayModal(modalLayer) {
   modalLayer.querySelector('#modal-ok').addEventListener('click', close);
 }
 
-export function showSettingsModal(modalLayer, { theme, showHints, audio, onThemeChange, onHintsChange }) {
-  const musicPct = Math.round((audio?.prefs.musicVol ?? 0.45) * 100);
-  const sfxPct = Math.round((audio?.prefs.sfxVol ?? 0.55) * 100);
+export function showSettingsModal(modalLayer, { theme, showHints, audio, onThemeChange, onHintsChange, onMuteChange }) {
+  const musicPct = Math.round((audio?.prefs.musicVol ?? 0.28) * 100);
+  const sfxPct = Math.round((audio?.prefs.sfxVol ?? 0.45) * 100);
   const muted = !!audio?.prefs.muted;
 
   modalLayer.innerHTML = `
@@ -123,7 +123,10 @@ export function showSettingsModal(modalLayer, { theme, showHints, audio, onTheme
     modalLayer.querySelector('#set-sfx-val').textContent = `${v}%`;
     audio?.setSfxVolume(v / 100);
   });
-  modalLayer.querySelector('#set-muted').addEventListener('change', (e) => audio?.setMuted(e.target.checked));
+  modalLayer.querySelector('#set-muted').addEventListener('change', (e) => {
+    audio?.setMuted(e.target.checked);
+    onMuteChange?.();
+  });
 }
 
 export function showAboutSdgModal(modalLayer) {

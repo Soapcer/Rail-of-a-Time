@@ -231,6 +231,7 @@ class App {
       audio: this.audio,
       onThemeChange: (t) => this.setTheme(t),
       onHintsChange: (v) => this.saveHintPref(v),
+      onMuteChange: () => this.updateMuteButton(),
     });
   }
 
